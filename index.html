@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>슈퍼 탐험 런 — 사회 2단원 정복!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1F2A4A; --card:#fff; --blue:#2E6BE6; --blue-dk:#1E4FB8;
+  --sun:#FFC53D; --sun-dk:#E8A800; --coral:#FF6B6B; --mint:#2FBE8A; --mint-dk:#1E9E70;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{
+  font-family:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color:var(--ink);
+  background:linear-gradient(180deg,#BFE3FF,#EAF4FE 45%,#F7FBFF);
+  min-height:100dvh;
+}
+h1,h2,h3,.jua{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:12px;}
+.wrap{max-width:940px;margin:0 auto;padding:14px 14px 40px;}
+.screen{display:none;animation:pop .3s ease;}
+.screen.on{display:block;}
+@keyframes pop{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 rgba(31,42,74,.12);padding:22px;}
+.btn{
+  display:inline-block;font-family:"Jua";font-size:1.1rem;background:var(--sun);color:var(--ink);
+  border:3px solid var(--ink);border-radius:16px;padding:11px 24px;box-shadow:0 5px 0 var(--ink);
+  transition:transform .08s;
+}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);}
+.btn.blue{background:var(--blue);color:#fff;}
+.btn.mint{background:var(--mint);color:#fff;}
+.btn.ghost{background:#fff;}
+.pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-family:"Jua";font-size:.95rem;}
+
+/* 홈 */
+#home{text-align:center;padding-top:26px;}
+#home h1{font-size:clamp(2rem,6.5vw,3.2rem);margin:8px 0 4px;}
+#home h1 .accent{color:var(--coral);text-shadow:3px 3px 0 var(--sun);}
+.subtitle{color:#44507A;margin-bottom:22px;}
+.name-box{max-width:400px;margin:0 auto;}
+.name-box input{width:100%;font-family:"Jua";font-size:1.25rem;text-align:center;border:3px solid var(--ink);
+  border-radius:16px;padding:11px;margin-bottom:12px;background:#fff;color:var(--ink);}
+.howto{max-width:560px;margin:18px auto 0;text-align:left;font-size:.95rem;line-height:1.7;background:#FFFBEE;
+  border:2px dashed var(--sun-dk);border-radius:16px;padding:14px 18px;}
+kbd{font-family:"Jua";background:#fff;border:2px solid var(--ink);border-bottom-width:4px;border-radius:8px;padding:1px 8px;font-size:.85rem;}
+
+/* 월드맵 */
+.map-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.world-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;}
+.world-card{
+  background:#fff;border:3px solid var(--ink);border-radius:18px;padding:14px;text-align:left;
+  box-shadow:0 5px 0 rgba(31,42,74,.15);transition:transform .1s;position:relative;overflow:hidden;
+}
+.world-card:not(:disabled):hover{transform:translateY(-3px);}
+.world-card:disabled{filter:grayscale(.9);opacity:.55;cursor:not-allowed;}
+.world-card .we{font-size:1.9rem;}
+.world-card .wt{font-family:"Jua";font-size:1.05rem;margin-top:4px;}
+.world-card .wd{font-size:.8rem;color:#5B6893;margin-top:2px;}
+.world-card .ws{margin-top:6px;font-size:.95rem;letter-spacing:2px;}
+.world-card.boss{background:linear-gradient(135deg,#3A2C55,#1F2A4A);color:#fff;}
+.world-card.boss .wd{color:#C9C2E8;}
+.world-card .tape{position:absolute;top:10px;right:-32px;transform:rotate(38deg);background:var(--coral);color:#fff;
+  font-family:"Jua";font-size:.75rem;padding:2px 34px;border:2px solid var(--ink);}
+
+/* 게임 */
+#gameWrap{position:relative;border:4px solid var(--ink);border-radius:16px;overflow:hidden;background:#000;
+  box-shadow:0 8px 0 rgba(31,42,74,.15);}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none;}
+.game-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;}
+.touch-ui{position:absolute;inset:0;pointer-events:none;display:none;}
+.touch-ui.show{display:block;}
+.tbtn{
+  position:absolute;bottom:12px;width:64px;height:64px;border-radius:50%;pointer-events:auto;
+  background:rgba(255,255,255,.75);border:3px solid var(--ink);font-size:1.5rem;font-family:"Jua";
+  user-select:none;-webkit-user-select:none;
+}
+.tbtn:active{background:var(--sun);}
+#tL{left:14px;} #tR{left:92px;} #tJ{right:14px;width:74px;height:74px;background:rgba(255,197,61,.85);}
+
+/* 퀴즈 모달 */
+#quizModal{
+  position:fixed;inset:0;background:rgba(20,26,50,.55);z-index:80;display:none;
+  align-items:center;justify-content:center;padding:14px;
+}
+#quizModal.show{display:flex;}
+.quiz-card{width:min(640px,100%);background:#fff;border:4px solid var(--ink);border-radius:22px;padding:20px;
+  animation:pop .25s ease;max-height:92dvh;overflow:auto;}
+.quiz-tag{font-family:"Jua";color:var(--blue-dk);font-size:.9rem;margin-bottom:6px;}
+.quiz-q{font-family:"Jua";font-size:1.25rem;line-height:1.5;margin-bottom:16px;}
+.quiz-opts{display:grid;gap:10px;}
+.quiz-opts.two{grid-template-columns:1fr 1fr;}
+.qopt{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:12px 14px;font-family:"Jua";
+  font-size:1.05rem;text-align:left;box-shadow:0 4px 0 rgba(31,42,74,.15);}
+.qopt.ox{text-align:center;font-size:2rem;padding:18px;}
+.qopt:not(:disabled):hover{background:#F4F9FF;}
+.qopt.correct{background:var(--mint);border-color:var(--mint-dk);color:#fff;animation:jelly .4s;}
+.qopt.wrong{background:var(--coral);color:#fff;animation:shake .35s;}
+@keyframes jelly{30%{transform:scale(1.05,.95);}60%{transform:scale(.97,1.03);}}
+@keyframes shake{25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+.quiz-exp{display:none;margin-top:14px;background:#F1F7FF;border:2px solid var(--line,#D7E6F7);border-radius:14px;
+  padding:12px 14px;line-height:1.6;font-size:.98rem;}
+.quiz-exp b{color:var(--blue-dk);}
+.quiz-exp.show{display:block;}
+#quizNext{display:none;width:100%;text-align:center;margin-top:12px;}
+#quizNext.show{display:inline-block;}
+
+/* 결과/수료증 */
+#result .card,#cert .card{text-align:center;max-width:560px;margin:0 auto;}
+.result-stars{font-size:3rem;letter-spacing:8px;margin:8px 0;}
+.result-stars span{display:inline-block;opacity:0;transform:scale(0);animation:starIn .5s ease forwards;}
+.result-stars span:nth-child(2){animation-delay:.25s;}
+.result-stars span:nth-child(3){animation-delay:.5s;}
+@keyframes starIn{to{opacity:1;transform:scale(1);}}
+.result-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;}
+.stat-row{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:10px 0;}
+.cert-inner{border:4px double var(--sun-dk);border-radius:14px;padding:26px 16px;background:#FFFDF4;}
+.cert-inner h2{font-size:1.9rem;color:var(--sun-dk);margin-bottom:12px;}
+.cert-name{font-family:"Jua";font-size:1.6rem;margin:8px 0;}
+.cert-body{line-height:1.8;font-size:1rem;}
+
+.mute-btn{position:fixed;top:12px;right:12px;z-index:90;font-size:1.25rem;background:#fff;border:2px solid var(--ink);
+  border-radius:50%;width:42px;height:42px;}
+@media print{.mute-btn,.result-btns{display:none!important;}body{background:#fff;}}
+@media (max-width:560px){.quiz-q{font-size:1.1rem;}.tbtn{width:58px;height:58px;}#tR{left:84px;}}
+</style>
+</head>
+<body>
+<button class="mute-btn" id="muteBtn" aria-label="소리 켜기/끄기">🔊</button>
+<div class="wrap">
+
+  <!-- 홈 -->
+  <section id="home" class="screen on">
+    <div style="font-size:2rem;">🏃💨 🧱❓🪙</div>
+    <h1>슈퍼 <span class="accent">탐험 런</span></h1>
+    <p class="subtitle">달리고, 점프하고, ?블록을 머리로 쳐서 사회 2단원을 정복하라!</p>
+    <div class="card name-box">
+      <p class="jua" style="font-size:1.05rem;margin-bottom:10px;">탐험대원 이름을 알려 줘!</p>
+      <input id="nameInput" type="text" maxlength="10" placeholder="예) 김점프" autocomplete="off">
+      <button class="btn blue" id="startBtn" style="width:100%;">게임 시작! 🚀</button>
+    </div>
+    <div class="howto">
+      <b class="jua">🎮 조작법</b><br>
+      이동: <kbd>◀</kbd> <kbd>▶</kbd> 또는 <kbd>A</kbd> <kbd>D</kbd> · 점프: <kbd>스페이스</kbd> 또는 <kbd>▲</kbd><br>
+      🟨 <b>?블록</b>을 아래에서 점프해 머리로 치면 퀴즈 등장! 맞히면 코인이 쏟아져요 🪙<br>
+      👾 적은 <b>밟으면</b> 물리칠 수 있어요. 옆으로 부딪히면 ❤️가 하나 줄어요.<br>
+      🚩 모든 ?블록의 퀴즈를 풀어야 깃발이 열려요! (터치 기기는 화면 버튼으로 조작)
+    </div>
+  </section>
+
+  <!-- 월드맵 -->
+  <section id="map" class="screen">
+    <div class="map-head">
+      <h2 style="font-size:1.5rem;">🗺️ <span id="mapName"></span>의 월드맵</h2>
+      <span class="pill">⭐ <span id="totalStars">0</span> / 27</span>
+    </div>
+    <div class="world-grid" id="worldGrid"></div>
+  </section>
+
+  <!-- 게임 -->
+  <section id="game" class="screen">
+    <div class="game-top">
+      <button class="btn ghost" id="quitBtn" style="padding:8px 16px;">🏠 월드맵</button>
+      <span class="pill" id="levelPill"></span>
+      <button class="btn ghost" id="restartBtn" style="padding:8px 16px;">🔁 재시작</button>
+    </div>
+    <div id="gameWrap">
+      <canvas id="cv" width="880" height="480"></canvas>
+      <div class="touch-ui" id="touchUi">
+        <button class="tbtn" id="tL" aria-label="왼쪽">◀</button>
+        <button class="tbtn" id="tR" aria-label="오른쪽">▶</button>
+        <button class="tbtn" id="tJ" aria-label="점프">⬆</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section id="result" class="screen">
+    <div class="card">
+      <h2 id="resultTitle" style="font-size:1.7rem;"></h2>
+      <div class="result-stars" id="resultStars"></div>
+      <p id="resultMsg" style="font-size:1.05rem;"></p>
+      <div class="stat-row">
+        <span class="pill">🪙 <span id="rCoins">0</span></span>
+        <span class="pill">❓ 정답 <span id="rQuiz">0</span></span>
+        <span class="pill">👾 처치 <span id="rKills">0</span></span>
+      </div>
+      <div class="result-btns">
+        <button class="btn ghost" id="retryBtn">🔁 다시 도전</button>
+        <button class="btn blue" id="toMapBtn">🗺️ 월드맵</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 수료증 -->
+  <section id="cert" class="screen">
+    <div class="card">
+      <div class="cert-inner">
+        <h2>🏆 탐험 수료증 🏆</h2>
+        <p class="cert-body">위 어린이는 슈퍼 탐험 런의 모든 월드를<br>용감하게 완주하였기에 이 증서를 드립니다.</p>
+        <p class="cert-name" id="certName"></p>
+        <p class="cert-body">획득한 별: <b id="certStars"></b> · <span id="certDate"></span></p>
+        <p class="cert-body" style="margin-top:8px;">기후도, 인구도, 점프도 최고! 😎</p>
+      </div>
+      <div class="result-btns">
+        <button class="btn ghost" onclick="window.print()">🖨️ 인쇄하기</button>
+        <button class="btn blue" id="certMapBtn">🗺️ 월드맵</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- 퀴즈 모달 -->
+<div id="quizModal" role="dialog" aria-modal="true">
+  <div class="quiz-card">
+    <p class="quiz-tag" id="quizTag"></p>
+    <p class="quiz-q" id="quizQ"></p>
+    <div class="quiz-opts" id="quizOpts"></div>
+    <div class="quiz-exp" id="quizExp"></div>
+    <button class="btn mint" id="quizNext">계속 달리기 ▶</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= 문제 데이터 (사회 2단원) ================= */
+const Q = {
+ w1:[ // 기후가 뭐야?
+  {q:"짧은 시간 동안의 대기 상태를 무엇이라고 할까?",o:["날씨","기후","계절","강수"],a:0,e:"<b>날씨</b>는 짧은 시간, <b>기후</b>는 오랜 기간의 평균적·종합적 대기 상태예요."},
+  {q:"오랜 기간 한 지역에서 나타나는 평균적이며 종합적인 대기 상태는?",o:["기후","날씨","바람","기온"],a:0,e:"사계절이 나타나고, 여름에 덥고 겨울에 추운 것이 <b>기후</b>의 예시!"},
+  {q:"'우리나라는 사계절이 나타난다' — 날씨일까, 기후일까?",o:["기후","날씨"],a:0,e:"오랜 기간 나타나는 특징이므로 <b>기후</b>예요."},
+  {q:"기후를 구성하는 요소가 아닌 것은?",o:["인구","기온","강수","바람"],a:0,e:"기후의 3요소는 <b>기온·강수·바람</b>! 인구는 사람의 수예요."},
+  {q:"눈, 비 등 땅에 내린 물을 무엇이라고 할까?",o:["강수","등온선","한파","기온"],a:0,e:"<b>강수</b>는 눈, 비 등 땅에 내린 물이에요."},
+  {ox:true,q:"기후는 사람들의 의식주 생활뿐만 아니라 산업 발전에도 영향을 준다.",a:true,e:"맞아요! 기후는 <b>의식주</b>와 <b>산업 발전</b> 모두에 영향을 줘요."}
+ ],
+ w2:[ // 계절별 기후
+  {q:"여름에 불어오는 바람은?",o:["남쪽에서 오는 덥고 습한 바람","북서쪽에서 오는 차고 건조한 바람","동쪽에서 오는 차가운 바람","바람이 불지 않는다"],a:0,e:"여름엔 <b>남쪽</b>에서 덥고 습한 바람, 겨울엔 <b>북서쪽</b>에서 차고 건조한 바람!"},
+  {q:"겨울에 부는 바람은 어느 쪽에서 불어올까?",o:["북서쪽","남쪽","동쪽","남동쪽"],a:0,e:"겨울에는 <b>북서쪽</b>에서 차고 건조한 바람이 불어와요."},
+  {q:"지도에서 기온이 같은 곳을 연결한 선은?",o:["등온선","등고선","경계선","해안선"],a:0,e:"기온이 <b>같은(等)</b> 곳을 연결한 <b>등온선</b>!"},
+  {ox:true,q:"★ 우리나라의 연 강수량은 대체로 남쪽으로 갈수록 많아진다.",a:true,e:"시험 단골! 연 강수량은 <b>남쪽으로 갈수록</b> 많아져요."},
+  {q:"★ 연 강수량의 절반 이상이 내리는 계절은?",o:["여름","봄","가을","겨울"],a:0,e:"강수는 <b>여름</b>에 많고 겨울에 적어요. 절반 이상이 여름에!"},
+  {ox:true,q:"우리나라는 남쪽으로 갈수록 기온이 낮아진다.",a:false,e:"반대! 남쪽으로 갈수록 기온이 <b>높아져요</b>."},
+  {q:"단풍놀이를 즐기고 곡식과 과일을 거두는 계절은?",o:["가을","봄","여름","겨울"],a:0,e:"<b>가을</b>! 봄엔 농사 시작·꽃놀이, 여름엔 해수욕, 겨울엔 겨울 스포츠."}
+ ],
+ w3:[ // 자연재해
+  {q:"황사와 가뭄이 주로 발생하는 계절은?",o:["봄","여름","가을","겨울"],a:0,e:"<b>봄</b>: 황사·가뭄 / 여름: 폭염·호우·홍수 / 겨울: 폭설·한파"},
+  {q:"폭염·호우·홍수가 주로 발생하는 계절은?",o:["여름","봄","가을","겨울"],a:0,e:"<b>여름</b>에는 심한 더위(폭염)와 많은 비(호우·홍수)가 발생해요."},
+  {q:"태풍이 주로 발생하는 시기는?",o:["여름~초가을","봄","한겨울","늦가을~겨울"],a:0,e:"태풍은 <b>여름~초가을</b>, 남서쪽에서 북동쪽으로 진행해요."},
+  {q:"'황사'란 무엇일까?",o:["사막의 모래먼지가 바람을 타고 날아오는 것","짧은 시간에 눈이 많이 내리는 것","비가 많이 와 물이 넘치는 것","심한 더위"],a:0,e:"<b>황사</b>는 중국·몽골 사막의 모래먼지가 날아와 가라앉는 현상이에요."},
+  {q:"자연재해를 주의시키려고 제공하는 정보는?",o:["기상특보","일기예보","뉴스속보","안전신고"],a:0,e:"<b>기상특보</b>와 <b>긴급재난문자</b>로 위험을 안내해요."},
+  {q:"태풍은 대체로 어느 방향으로 진행할까?",o:["남서쪽 → 북동쪽","북동쪽 → 남서쪽","동쪽 → 서쪽","북쪽 → 남쪽"],a:0,e:"대체로 우리나라 <b>남서쪽에서 북동쪽</b>으로 진행!"},
+  {q:"기온이 갑자기 내려가면서 발생하는 추위는?",o:["한파","폭설","가뭄","폭염"],a:0,e:"<b>한파</b>! 폭설은 짧은 시간에 눈이 많이 내리는 현상(대설)이에요."},
+  {ox:true,q:"재난 대비 훈련과 시설 마련으로 자연재해 피해를 줄일 수 있다.",a:true,e:"자연재해는 피할 수 없지만 <b>대비 노력</b>으로 피해를 줄일 수 있어요!"}
+ ],
+ w4:[ // 기후변화
+  {q:"기후변화의 원인은? 인간 활동으로 심해진 ___",o:["지구온난화","화산 폭발","달의 움직임","바닷물 증가"],a:0,e:"인간 활동으로 <b>지구온난화</b>가 심해져 기후가 변해요."},
+  {q:"기후변화의 영향으로 알맞지 않은 것은?",o:["겨울이 길어진다","연평균 기온 상승","연 강수량 증가","자연재해가 강해진다"],a:0,e:"기후변화로 <b>여름은 길어지고 겨울은 짧아져요</b>. 함정 조심!"},
+  {q:"2015년, 세계가 기후변화를 막기 위해 채택한 것은?",o:["파리협정","서울조약","런던약속","환경헌장"],a:0,e:"<b>2015년 파리협정</b>! 연도와 이름을 함께 기억!"},
+  {q:"'법과 제도를 만들어 관련 산업을 지원' — 누구의 기후행동?",o:["정부","기업","개인","학교"],a:0,e:"<b>정부</b>는 기구 설치, 법·제도 마련으로 기후행동을 해요."},
+  {q:"'친환경 재료 이용, 오염 물질 억제' — 누구의 기후행동?",o:["기업","정부","개인","세계"],a:0,e:"<b>기업</b>의 기후행동! 개인은 캠페인·정책 제안·일상 실천."},
+  {ox:true,q:"기후행동은 전문가만 참여할 수 있다.",a:false,e:"기후행동은 기후변화를 막으려는 모든 노력 — <b>누구나</b> 참여 가능!"}
+ ],
+ w5:[ // 인구 분포란?
+  {q:"일정한 지역에 살고 있는 사람의 수는?",o:["인구","가구","주민","국민"],a:0,e:"<b>인구</b>는 일정한 지역에 살고 있는 사람의 수!"},
+  {q:"'인구분포'란?",o:["인구가 모이거나 흩어져 있는 정도","한 나라의 전체 인구 수","이사하는 횟수","도시의 개수"],a:0,e:"<b>인구분포</b> = 인구가 모이거나 흩어져 있는 정도."},
+  {q:"기후, 지형은 어떤 환경일까?",o:["자연환경","인문환경"],a:0,e:"자연이 만든 <b>자연환경</b>(기후·지형)! 사람이 만든 건 인문환경."},
+  {q:"일자리, 교통, 교육은 어떤 환경일까?",o:["인문환경","자연환경"],a:0,e:"사람이 만든 <b>인문환경</b>(일자리·교통·교육)이에요."},
+  {q:"일정한 넓이(1㎢) 안에 사는 사람 수는?",o:["인구밀도","인구분포","인구구조","인구조사"],a:0,e:"<b>인구밀도</b>로 인구가 모여 있는 정도를 알 수 있어요."},
+  {ox:true,q:"대체로 도시가 발달한 지역은 인구밀도가 높다.",a:true,e:"맞아요! 도시가 발달한 지역은 인구밀도가 <b>높아요</b>."}
+ ],
+ w6:[ // 우리나라 인구 분포
+  {q:"★ 1950~60년대에 인구가 많았던 곳은?",o:["남서쪽 평야 지대","북동쪽 산지","동해안 바닷가","높은 산꼭대기"],a:0,e:"<b>벼농사</b> 중심 사회 → 기후가 온화하고 평야가 발달한 <b>남서쪽</b>에 인구가 많았어요."},
+  {q:"과거(1950~60년대) 인구 분포는 주로 무엇의 영향을 받았을까?",o:["자연환경","인문환경","유행","날씨"],a:0,e:"과거엔 <b>자연환경</b>, 1960년대 이후엔 <b>인문환경</b>(일자리·교통)!"},
+  {q:"농업 중심에서 공업·서비스업 중심으로 변하는 현상은?",o:["산업화","정보화","세계화","고령화"],a:0,e:"<b>산업화</b>로 도시가 발달하며 촌락 → 도시로 인구가 이동했어요."},
+  {q:"수도권에 포함되지 않는 곳은?",o:["대전광역시","서울특별시","인천광역시","경기도"],a:0,e:"수도권 = <b>서울·인천·경기</b>! 우리나라 인구의 절반 정도가 살아요."},
+  {q:"★ 청장년층의 나이 범위는?",o:["15~64세","0~14세","65세 이상","20~60세"],a:0,e:"유소년층 <b>0~14세</b> / 청장년층 <b>15~64세</b> / 노년층 <b>65세 이상</b>"},
+  {q:"★ 노년층은 몇 세 이상일까?",o:["65세 이상","60세 이상","70세 이상","50세 이상"],a:0,e:"노년층은 <b>65세 이상</b>! 꼭 외워 두자."},
+  {q:"일자리가 풍부한 수도권에서 비율이 높은 연령층은?",o:["청장년층","유소년층","노년층","모두 같다"],a:0,e:"일자리를 찾아 모이는 <b>청장년층</b>! 비수도권은 노년층 비율이 높아요."},
+  {ox:true,q:"수도권에는 우리나라 인구의 절반 정도가 산다.",a:true,e:"맞아요. 그래서 인구 분포의 <b>불균형</b>이 나타나요."}
+ ],
+ w7:[ // 불균형의 문제
+  {q:"'주택 부족과 집값 상승' — 어디에서 나타나는 문제?",o:["수도권","비수도권"],a:0,e:"인구가 몰리는 <b>수도권</b>은 주택·교통·주차·쓰레기·일자리 부족 문제!"},
+  {q:"'빈집과 폐교 발생' — 어디의 문제?",o:["비수도권","수도권"],a:0,e:"인구가 줄어드는 <b>비수도권</b>은 빈집·폐교, 시설·일자리 감소!"},
+  {q:"신선 식품을 손쉽게 구할 수 없는 지역을 뜻하는 말은?",o:["식품사막","시장절벽","마트공백","식량창고"],a:0,e:"<b>식품사막</b>! 인구가 감소한 지역에서 나타나요."},
+  {q:"비수도권의 일손 부족을 일으키는 원인은?",o:["청장년층의 유출","노년층의 유출","유소년층의 증가","공장의 증가"],a:0,e:"<b>청장년층</b>이 떠나면서 일손이 부족해지고 노년층이 늘어요."},
+  {q:"'쓰레기 증가와 환경 문제' — 어디의 문제?",o:["수도권","비수도권"],a:0,e:"인구 집중으로 <b>수도권</b>의 환경이 나빠지고 삶의 질이 떨어져요."},
+  {ox:true,q:"인구 분포의 불균형은 국가 경쟁력을 떨어뜨릴 수 있다.",a:true,e:"그래서 지역 격차를 줄이고 <b>국토의 균형 발전</b>이 필요해요!"}
+ ],
+ w8:[ // 균형 발전 대작전
+  {q:"공공기관의 지방 이전과 함께 유치하는 도시는?",o:["혁신도시","계획도시","미래도시","행복도시"],a:0,e:"<b>혁신도시</b>! 일자리를 늘려 수도권 인구의 이동을 유도해요."},
+  {q:"지역의 자원과 문화로 지역만의 매력을 만드는 사업은?",o:["로컬 브랜딩 사업","글로벌 마케팅","도시 재개발","프랜차이즈 사업"],a:0,e:"<b>로컬 브랜딩</b>! '로컬(local)'은 '지역'이라는 뜻."},
+  {q:"'고향사랑기부제'란?",o:["고향이나 관심 지역에 기부해 균형 발전 유도","관광지로 활성화","청년의 정착 지원","학교 교육 환경 개선"],a:0,e:"<b>고향사랑기부제</b> = 고향·관심 지역에 기부!"},
+  {q:"'디지털 관광 주민증'의 목적은?",o:["인구 감소 지역을 관광지로 활성화","집값을 낮추기","공장 건설","도로 확장"],a:0,e:"<b>디지털 관광 주민증</b>으로 인구 감소 지역의 관광을 살려요."},
+  {q:"청년의 정착을 지원해 지역 청년 유출을 막는 노력은?",o:["청년 마을 만들기","작은 학교 살리기","공공기관 이전","로컬 브랜딩"],a:0,e:"<b>청년 마을 만들기</b>! 작은 학교 살리기는 교육 환경 개선."},
+  {ox:true,q:"공공기관의 지방 이전은 수도권 인구가 비수도권으로 이동하도록 유도한다.",a:true,e:"일자리가 옮겨 가면 사람도 함께! <b>균형 발전</b>에 도움이 돼요."}
+ ]
+};
+
+/* ================= 월드 정보 & 맵 =================
+   기호: # 땅 / B 벽돌 / ? 퀴즈블록 / = 발판 / o 코인 / E 적 / P 시작 / F 깃발 / . 빈칸 */
+const WORLDS = [
+ {emoji:"🌤️",title:"1-1 기후 들판",desc:"날씨와 기후 구별하기",pool:"w1",enemy:"💨",
+  sky:["#8ED4FF","#DFF3FF"],ground:"#7BC96F",dirt:"#8A5A3B",
+  map:[
+"............................................................................................",
+"............................................................................................",
+"............................................................................................",
+"............o..................................oo...........................................",
+"...........B?B................................B??B..........................................",
+"............................................................................................",
+"......?....................?...........................?..............?.....................",
+"..............................====.........................................o.o........F.....",
+"..........E.................E..................E.........E..................................",
+"..P.........................................................................................",
+"###################...##################...###################...###########################",
+"###################...##################...###################...###########################"]},
+ {emoji:"🍉",title:"1-2 사계절 언덕",desc:"바람·기온·강수의 비밀",pool:"w2",enemy:"☁️",
+  sky:["#FFD98E","#FFF3D6"],ground:"#F2A65A",dirt:"#8A5A3B",
+  map:[
+"............................................................................................",
+"............................................................................................",
+"............................................................................................",
+"............ooo................................oo...........................o...............",
+"...........B???B..............................B??B.........................B?B..............",
+"............................................................................................",
+"......?.............................B?B................?....................................",
+"..............................====..................................o.o...........===.F.....",
+"..........E.................E..................E..........E...........E.....................",
+"..P.........................................................................................",
+"###################...##################...###################...###########################",
+"###################...##################...###################...###########################"]},
+ {emoji:"🌪️",title:"1-3 폭풍의 계곡",desc:"계절별 자연재해",pool:"w3",enemy:"🌀",
+  sky:["#7E8BB5","#C9D2EC"],ground:"#6E7FA8",dirt:"#4A5578",
+  map:[
+"............................................................................................",
+"............................................................................................",
+"............................................................................................",
+"............oo.................................o...........................oo...............",
+"...........B??B...............................B?B.........................B??B..............",
+"............................................................................................",
+"......?....................?...........................?..............?.....................",
+"..............................====................===........................o.o......F.....",
+"..........E..............E............E........E.........E............E.....................",
+"..P.........................................................................................",
+"###################...##################...###################...###########################",
+"###################...##################...###################...###########################"]},
+ {emoji:"🌍",title:"1-4 온난화 사막",desc:"기후변화와 기후행동",pool:"w4",enemy:"🔥",
+  sky:["#FF9B71","#FFE0B8"],ground:"#E8B45A",dirt:"#A8763B",
+  map:[
+"............................................................................................",
+"............................................................................................",
+"............................................................................................",
+".............o.................................oo...........................................",
+"............B?B...............................B??B..........................................",
+"............................................................................................",
+"......?....................?.........?.................?..............?.....................",
+"..............................====........................o.o...............====......F.....",
+"..........E.................E...................E.........E.................................",
+"..P.........................................................................................",
+"###################...##################...###################...###########################",
+"###################...##################...###################...###########################"]},
+ {emoji:"👥",title:"2-1 인구 마을",desc:"인구 분포란 무엇일까",pool:"w5",enemy:"👾",
+  sky:["#9FE8C9","#EBFFF5"],ground:"#5BB98C",dirt:"#3E7D5F",
+  map:[
+"............................................................................................",
+"............................................................................................",
+"............................................................................................",
+"............oo..................................o...........................................",
+"...........B??B................................B?B..........................................",
+"............................................................................................",
+"......?....................?...........................?..............?.....................",
+"..............................====........................................o.o.........F.....",
+"..........E.................E..................E......................E.....................",
+"..P.........................................................................................",
+"###################...##################...###################...###########################",
+"###################...##################...###################...###########################"]},
+ {emoji:"🗺️",title:"2-2 평야와 도시",desc:"우리나라 인구 분포",pool:"w6",enemy:"🚜",
+  sky:["#FFE28E","#FFF8DF"],ground:"#C9D95A",dirt:"#7D8A3B",
+  map:[
+"............................................................................................",
+"............................................................................................",
+"............................................................................................",
+"............oo................................ooo...........................o...............",
+"...........B??B..............................B???B.........................B?B..............",
+"............................................................................................",
+"......?....................?...........................?....................................",
+"..............................====.o.o............................===.................F.....",
+"..........E.................E..................E.........E............E.....................",
+"..P.........................................................................................",
+"###################...##################...###################...###########################",
+"###################...##################...###################...###########################"]},
+ {emoji:"🏙️",title:"2-3 붐비는 밤도시",desc:"불균형이 만든 문제",pool:"w7",enemy:"🚗",
+  sky:["#2C3567","#5F6BA8"],ground:"#4E5A8C",dirt:"#333C61",
+  map:[
+"............................................................................................",
+"............................................................................................",
+"............................................................................................",
+".............o.................................o............................o...............",
+"............B?B...............................B?B..........................B?B..............",
+"............................................................................................",
+"......?....................?.........?.................?....................................",
+"..............................====..........................===.......o.o.............F.....",
+"..........E.................E..................E..........E...........E.....................",
+"..P.........................................................................................",
+"###################...##################...###################...###########################",
+"###################...##################...###################...###########################"]},
+ {emoji:"🤝",title:"2-4 새벽의 균형 마을",desc:"균형 발전 대작전",pool:"w8",enemy:"🛸",
+  sky:["#FFB8D0","#FFEAF2"],ground:"#B98CD9",dirt:"#7A5A94",
+  map:[
+"............................................................................................",
+"............................................................................................",
+"............................................................................................",
+"............o..................................oo...........................................",
+"...........B?B................................B??B..........................................",
+"............................................................................................",
+"......?....................?...........................?..............?.....................",
+"..............................====..........................o.o...........====........F.....",
+"..........E.................E..................E............E...............................",
+"..P.........................................................................................",
+"###################...##################...###################...###########################",
+"###################...##################...###################...###########################"]},
+ {emoji:"👑",title:"BOSS 마지막 성",desc:"전체 랜덤 10문제!",pool:"boss",boss:true,enemy:"👿",
+  sky:["#1B1F3A","#3A2C55"],ground:"#5A4A7A",dirt:"#3A2F52",
+  map:[
+"...............................................................................................................",
+"...............................................................................................................",
+".......................................................................................................BBBBBB..",
+"......oo.............oo..............o...............o...............oo................................B....B..",
+".....B??B...........B??B............B?B.............B?B.............B??B...............................B....B..",
+".......................................................................................................B....B..",
+"..........?...............?...............?...............?...............?............................B....B..",
+"...........................oo...............o...............o...............o.......=====.........F....B....B..",
+".........E..............E...............E...............E...............E............E......E..........B....B..",
+"..P....................................................................................................B....B..",
+"##############...#############...#############...#############...#############...##############################",
+"##############...#############...#############...#############...#############...##############################"]}
+];
+
+/* ================= 상태 ================= */
+let playerName="";
+let prog = WORLDS.map((w,i)=>({unlocked:i===0,stars:0}));
+let muted=false, actx=null;
+
+/* ================= 사운드 ================= */
+function beep(f,d,t,v){
+  if(muted)return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(),g=actx.createGain();
+    o.type=t||"square";o.frequency.value=f;
+    g.gain.setValueAtTime(v||0.07,actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+(d||0.12));
+    o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+(d||0.12));
+  }catch(e){}
+}
+const S={
+  jump(){beep(320,.12,"square");beep(520,.1,"square",.04);},
+  coin(){beep(988,.07,"square");setTimeout(()=>beep(1319,.12,"square"),60);},
+  bump(){beep(140,.1,"square",.08);},
+  stomp(){beep(200,.08,"triangle",.1);setTimeout(()=>beep(320,.06,"triangle"),60);},
+  hurt(){beep(180,.2,"sawtooth",.08);setTimeout(()=>beep(120,.25,"sawtooth",.07),120);},
+  good(){beep(660,.1,"triangle",.1);setTimeout(()=>beep(880,.12,"triangle",.1),90);setTimeout(()=>beep(1100,.15,"triangle",.1),180);},
+  bad(){beep(240,.2,"sawtooth",.07);},
+  clear(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15,"triangle",.1),i*130));}
+};
+document.getElementById("muteBtn").onclick=function(){muted=!muted;this.textContent=muted?"🔇":"🔊";};
+
+/* ================= 화면 ================= */
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
+  document.getElementById(id).classList.add("on");
+  window.scrollTo({top:0});
+}
+document.getElementById("startBtn").onclick=()=>{
+  playerName=document.getElementById("nameInput").value.trim()||"이름없는 탐험가";
+  document.getElementById("mapName").textContent=playerName;
+  renderWorldMap();show("map");S.coin();
+};
+document.getElementById("nameInput").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("startBtn").click();});
+
+function starsStr(n){return "⭐".repeat(n)+"☆".repeat(3-n);}
+function renderWorldMap(){
+  const g=document.getElementById("worldGrid");g.innerHTML="";
+  let total=0;
+  // 보스 해금: 앞 8개 클리어
+  prog[8].unlocked = prog.slice(0,8).every(p=>p.stars>0);
+  WORLDS.forEach((w,i)=>{
+    total+=prog[i].stars;
+    const b=document.createElement("button");
+    b.className="world-card"+(w.boss?" boss":"");
+    b.disabled=!prog[i].unlocked;
+    b.innerHTML='<div class="we">'+w.emoji+'</div><div class="wt">'+w.title+'</div>'+
+      '<div class="wd">'+w.desc+'</div>'+
+      '<div class="ws">'+(prog[i].stars>0?starsStr(prog[i].stars):(prog[i].unlocked?"— 도전! —":"🔒"))+'</div>';
+    if(prog[i].unlocked&&prog[i].stars===0&&!w.boss){
+      const t=document.createElement("span");t.className="tape";t.textContent="NEW!";b.appendChild(t);
+    }
+    b.onclick=()=>startLevel(i);
+    g.appendChild(b);
+  });
+  document.getElementById("totalStars").textContent=total;
+}
+
+/* ================= 게임 엔진 ================= */
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+const T=40,ROWS=12,VW=cv.width,VH=cv.height;
+const GRAV=2300,JUMPV=880,RUN=265;
+let G=null,rafId=null,lastT=0,paused=false;
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function buildLevel(wi){
+  const w=WORLDS[wi];
+  const rows=w.map, W=Math.max(...rows.map(r=>r.length));
+  const solids=new Set(), qblocks=new Map(), coins=[], enemies=[];
+  let px=80,py=100,flag=null;
+  const key=(c,r)=>c+","+r;
+  for(let r=0;r<ROWS;r++){
+    const row=rows[r]||"";
+    for(let c=0;c<W;c++){
+      const ch=row[c]||".";
+      if(ch==="#"||ch==="B"||ch==="=") solids.add(key(c,r)+":"+ch);
+    }
+  }
+  // solids를 빠르게 조회하도록 2차원 grid 생성
+  const grid=[];
+  for(let r=0;r<ROWS;r++){grid[r]=[];const row=rows[r]||"";
+    for(let c=0;c<W;c++){
+      const ch=row[c]||".";
+      grid[r][c]= (ch==="#")?1:(ch==="B")?2:(ch==="=")?3:0;
+      if(ch==="?") grid[r][c]=4;
+      if(ch==="o") coins.push({x:c*T+T/2,y:r*T+T/2,live:true,t:Math.random()*6});
+      if(ch==="E") enemies.push({x:c*T+4,y:r*T,w:32,h:32,vx:(Math.random()<.5?-1:1)*62,dead:0,live:true});
+      if(ch==="P"){px=c*T;py=r*T-64;}
+      if(ch==="F") flag={c:c,r:r};
+    }
+  }
+  // 적을 땅 위에 정렬
+  enemies.forEach(en=>{
+    const c=Math.floor((en.x+16)/T);let r=Math.floor(en.y/T);
+    while(r<ROWS-1&&!(grid[r+1][c]===1||grid[r+1][c]===2||grid[r+1][c]===3))r++;
+    en.y=(r+1)*T-en.h-0.01;
+  });
+  // 퀴즈 배정
+  let pool;
+  if(w.pool==="boss"){
+    pool=[];Object.keys(Q).forEach(k=>pool.push(...Q[k]));pool=shuffle(pool).slice(0,10);
+  }else pool=shuffle(Q[w.pool]);
+  const qb=[];
+  for(let r=0;r<ROWS;r++)for(let c=0;c<W;c++){
+    if(grid[r][c]===4) qb.push({c,r});
+  }
+  // 왼쪽부터 순서대로 문제 배정, 남는 블록은 코인블록
+  qb.sort((a,b)=>a.c-b.c);
+  qb.forEach((b,i)=>{
+    b.q = i<pool.length ? pool[i] : null; // null = 코인블록
+    b.used=false; b.bump=0;
+    qblocks.set(key(b.c,b.r), b);
+  });
+  const quizTotal = Math.min(qb.length, pool.length);
+  return {wi,w,W,grid,qblocks,coins,enemies,flag,
+    player:{x:px,y:py,w:30,h:56,vx:0,vy:0,onG:false,face:1,inv:0,anim:0},
+    spawn:{x:px,y:py},
+    cam:0,hearts:3,coinCnt:0,kills:0,
+    quizTotal,quizDone:0,quizCorrect:0,
+    msg:"",msgT:0,time:0,cleared:false,over:false,parts:[]};
+}
+
+function solidAt(c,r){
+  if(c<0||c>=G.W) return 1; // 좌우 벽
+  if(r<0) return 0;
+  if(r>=ROWS) return 0;
+  const v=G.grid[r][c];
+  return (v===1||v===2||v===3||(v===4))?v:0;
+}
+
+function startLevel(wi){
+  G=buildLevel(wi);
+  document.getElementById("levelPill").textContent=WORLDS[wi].emoji+" "+WORLDS[wi].title+" · ?블록 "+G.quizTotal+"개";
+  show("game");paused=false;
+  if(rafId)cancelAnimationFrame(rafId);
+  lastT=performance.now();
+  rafId=requestAnimationFrame(loop);
+}
+document.getElementById("quitBtn").onclick=()=>{stopGame();renderWorldMap();show("map");};
+document.getElementById("restartBtn").onclick=()=>startLevel(G.wi);
+function stopGame(){if(rafId)cancelAnimationFrame(rafId);rafId=null;hideQuiz(true);}
+
+/* ---------- 입력 ---------- */
+const keys={l:false,r:false,j:false};
+let jumpBuf=0;
+addEventListener("keydown",e=>{
+  if(["ArrowLeft","ArrowRight","ArrowUp"," ","Spacebar"].includes(e.key))e.preventDefault();
+  if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A")keys.l=true;
+  if(e.key==="ArrowRight"||e.key==="d"||e.key==="D")keys.r=true;
+  if(e.key===" "||e.key==="ArrowUp"||e.key==="w"||e.key==="W"){if(!keys.j)jumpBuf=.12;keys.j=true;}
+});
+addEventListener("keyup",e=>{
+  if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A")keys.l=false;
+  if(e.key==="ArrowRight"||e.key==="d"||e.key==="D")keys.r=false;
+  if(e.key===" "||e.key==="ArrowUp"||e.key==="w"||e.key==="W")keys.j=false;
+});
+// 터치
+const touchUi=document.getElementById("touchUi");
+if(matchMedia("(pointer:coarse)").matches) touchUi.classList.add("show");
+function bindTouch(id,on,off){
+  const el=document.getElementById(id);
+  el.addEventListener("pointerdown",e=>{e.preventDefault();on();});
+  el.addEventListener("pointerup",e=>{e.preventDefault();off();});
+  el.addEventListener("pointerleave",off);
+  el.addEventListener("pointercancel",off);
+}
+bindTouch("tL",()=>keys.l=true,()=>keys.l=false);
+bindTouch("tR",()=>keys.r=true,()=>keys.r=false);
+bindTouch("tJ",()=>{if(!keys.j)jumpBuf=.12;keys.j=true;},()=>keys.j=false);
+
+/* ---------- 루프 ---------- */
+function loop(t){
+  rafId=requestAnimationFrame(loop);
+  let dt=(t-lastT)/1000;lastT=t;
+  if(dt>0.05)dt=0.05;
+  if(!paused&&!G.cleared&&!G.over)update(dt);
+  draw();
+}
+
+function update(dt){
+  const p=G.player;
+  G.time+=dt;
+  if(G.msgT>0)G.msgT-=dt;
+  if(p.inv>0)p.inv-=dt;
+  if(jumpBuf>0)jumpBuf-=dt;
+
+  // 이동
+  p.vx=(keys.r?RUN:0)-(keys.l?RUN:0);
+  if(p.vx>0)p.face=1;if(p.vx<0)p.face=-1;
+  if(p.vx!==0)p.anim+=dt*10;
+  if(jumpBuf>0&&p.onG){p.vy=-JUMPV;p.onG=false;jumpBuf=0;S.jump();}
+  if(!keys.j&&p.vy<-300)p.vy=-300; // 짧은 점프
+  p.vy+=GRAV*dt;if(p.vy>900)p.vy=900;
+
+  // X 이동+충돌
+  p.x+=p.vx*dt;
+  collide(p,true);
+  // Y 이동+충돌
+  p.y+=p.vy*dt;
+  p.onG=false;
+  collide(p,false);
+
+  // 낙사
+  if(p.y>ROWS*T+80)hurt(true);
+
+  // 코인
+  G.coins.forEach(c=>{
+    c.t+=dt*6;
+    if(c.live&&Math.abs(p.x+p.w/2-c.x)<26&&Math.abs(p.y+p.h/2-c.y)<34){
+      c.live=false;G.coinCnt++;S.coin();spawnParts(c.x,c.y,"#FFC53D",5);
+    }
+  });
+
+  // 적
+  G.enemies.forEach(en=>{
+    if(!en.live)return;
+    if(en.dead>0){en.dead-=dt;if(en.dead<=0)en.live=false;return;}
+    en.x+=en.vx*dt;
+    const dir=en.vx>0?1:-1;
+    const fc=Math.floor((en.x+(dir>0?en.w+2:-2))/T);
+    const fr=Math.floor((en.y+en.h/2)/T);
+    const gr=Math.floor((en.y+en.h+2)/T);
+    if(solidAt(fc,fr)||!solidAt(fc,gr))en.vx*=-1; // 벽 또는 낭떠러지에서 반전
+    // 플레이어 충돌
+    if(p.inv<=0&&rect(p,en)){
+      if(p.vy>120&&p.y+p.h-en.y<26){ // 밟기
+        en.dead=.4;p.vy=-JUMPV*.55;G.kills++;S.stomp();spawnParts(en.x+16,en.y+10,"#fff",6);
+      }else hurt(false,en);
+    }
+  });
+
+  // 깃발
+  if(G.flag){
+    const fx=G.flag.c*T,fy0=G.flag.r*T;
+    if(p.x+p.w>fx+8&&p.x<fx+T-8&&p.y+p.h>fy0){
+      if(G.quizDone>=G.quizTotal)levelClear();
+      else{G.msg="❓블록이 "+(G.quizTotal-G.quizDone)+"개 남았어! 돌아가서 풀자!";G.msgT=2;p.x=fx-p.w-6;}
+    }
+  }
+
+  // 카메라
+  const target=p.x+p.w/2-VW/2;
+  G.cam=Math.max(0,Math.min(target,G.W*T-VW));
+
+  // 파티클
+  G.parts.forEach(pt=>{pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=1500*dt;pt.life-=dt;});
+  G.parts=G.parts.filter(pt=>pt.life>0);
+}
+
+function rect(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
+
+function collide(p,horiz){
+  const c0=Math.floor(p.x/T),c1=Math.floor((p.x+p.w-1)/T);
+  const r0=Math.floor(p.y/T),r1=Math.floor((p.y+p.h-1)/T);
+  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){
+    const v=solidAt(c,r);
+    if(!v)continue;
+    if(horiz){
+      if(p.vx>0)p.x=c*T-p.w-0.01;else if(p.vx<0)p.x=(c+1)*T+0.01;
+    }else{
+      if(p.vy>0){p.y=r*T-p.h-0.01;p.vy=0;p.onG=true;}
+      else if(p.vy<0){
+        p.y=(r+1)*T+0.01;p.vy=0;
+        hitBlock(c,r,v);
+      }
+    }
+    return; // 한 칸 처리 후 재계산 대신 단순화
+  }
+}
+
+function hitBlock(c,r,v){
+  if(v===4){
+    const b=G.qblocks.get(c+","+r);
+    if(b&&!b.used){
+      b.used=true;b.bump=.25;
+      if(b.q){openQuiz(b);}
+      else{ // 코인블록
+        G.coinCnt+=2;S.coin();spawnParts(c*T+T/2,r*T-6,"#FFC53D",8);
+      }
+    }else S.bump();
+  }else S.bump();
+}
+
+function hurt(fall,en){
+  const p=G.player;
+  if(p.inv>0&&!fall)return;
+  G.hearts--;S.hurt();
+  spawnParts(p.x+p.w/2,p.y+20,"#FF6B6B",8);
+  if(G.hearts<=0){G.over=true;setTimeout(()=>finishLevel(false),900);return;}
+  if(fall){p.x=G.spawn.x;p.y=G.spawn.y;p.vx=0;p.vy=0;}
+  else{p.vy=-380;p.x+=(p.x<en.x?-34:34);}
+  p.inv=1.6;
+}
+
+function spawnParts(x,y,color,n){
+  for(let i=0;i<n;i++)G.parts.push({x,y,vx:(Math.random()-.5)*420,vy:-Math.random()*460,life:.5+Math.random()*.3,color});
+}
+
+/* ---------- 퀴즈 ---------- */
+let curBlock=null;
+function openQuiz(b){
+  curBlock=b;paused=true;
+  const q=b.q;
+  document.getElementById("quizTag").textContent="❓블록 퀴즈 · "+(G.quizDone+1)+" / "+G.quizTotal;
+  document.getElementById("quizQ").innerHTML=q.q;
+  const ob=document.getElementById("quizOpts");
+  ob.innerHTML="";ob.className="quiz-opts"+(q.ox?" two":"");
+  document.getElementById("quizExp").className="quiz-exp";
+  document.getElementById("quizNext").className="btn mint";
+  if(q.ox){
+    [["⭕",true],["❌",false]].forEach(([s,v])=>{
+      const bt=document.createElement("button");bt.className="qopt ox";bt.textContent=s;
+      bt.onclick=()=>answer(bt,v===q.a,q,ob,q.a?"⭕":"❌");
+      ob.appendChild(bt);
+    });
+  }else{
+    shuffle(q.o.map((_,k)=>k)).forEach(k=>{
+      const bt=document.createElement("button");bt.className="qopt";bt.innerHTML=q.o[k];
+      bt.onclick=()=>answer(bt,k===q.a,q,ob,q.o[q.a]);
+      ob.appendChild(bt);
+    });
+  }
+  document.getElementById("quizModal").classList.add("show");
+}
+function answer(btn,ok,q,ob,ansText){
+  ob.querySelectorAll("button").forEach(x=>x.disabled=true);
+  btn.classList.add(ok?"correct":"wrong");
+  if(!ok)ob.querySelectorAll("button").forEach(x=>{
+    if(x.innerHTML===String(ansText)||x.textContent===String(ansText))x.classList.add("correct");
+  });
+  G.quizDone++;
+  if(ok){G.quizCorrect++;G.coinCnt+=3;S.good();}
+  else S.bad();
+  curBlock.result=ok;
+  const exp=document.getElementById("quizExp");
+  exp.innerHTML=(ok?"🎉 <b>정답!</b> 코인 3개 획득! ":"💪 <b>아쉬워!</b> ")+(q.e||"");
+  exp.classList.add("show");
+  document.getElementById("quizNext").classList.add("show");
+  document.getElementById("quizNext").focus();
+}
+document.getElementById("quizNext").onclick=()=>hideQuiz(false);
+function hideQuiz(silent){
+  document.getElementById("quizModal").classList.remove("show");
+  if(curBlock&&!silent){
+    if(curBlock.result)spawnParts(curBlock.c*T+T/2,curBlock.r*T-6,"#FFC53D",10);
+  }
+  curBlock=null;paused=false;lastT=performance.now();
+}
+
+/* ---------- 클리어/게임오버 ---------- */
+function levelClear(){
+  if(G.cleared)return;
+  G.cleared=true;S.clear();
+  setTimeout(()=>finishLevel(true),1100);
+}
+function finishLevel(win){
+  stopGame();
+  const acc=G.quizTotal>0?G.quizCorrect/G.quizTotal:1;
+  let stars=0;
+  if(win)stars=acc>=0.9?3:acc>=0.7?2:1;
+  if(win){
+    prog[G.wi].stars=Math.max(prog[G.wi].stars,stars);
+    if(G.wi+1<WORLDS.length&&!WORLDS[G.wi].boss)prog[G.wi+1].unlocked=true;
+  }
+  document.getElementById("resultTitle").textContent=win?WORLDS[G.wi].title+" 클리어! 🚩":"게임 오버… 😵";
+  const rs=document.getElementById("resultStars");rs.innerHTML="";
+  for(let i=0;i<3;i++){const s=document.createElement("span");s.textContent=i<stars?"⭐":"☆";rs.appendChild(s);}
+  document.getElementById("resultMsg").textContent=win?
+    (stars===3?"완벽해! 이 단원은 이제 네 것! 🏆":stars===2?"멋져! 조금만 더 하면 별 3개! 💪":"클리어! 퀴즈를 더 맞혀 별을 모으자 🔁")
+    +" (퀴즈 정답률 "+Math.round(acc*100)+"%)"
+    :"❤️가 모두 사라졌어. 다시 도전해 보자!";
+  document.getElementById("rCoins").textContent=G.coinCnt;
+  document.getElementById("rQuiz").textContent=G.quizCorrect+" / "+G.quizTotal;
+  document.getElementById("rKills").textContent=G.kills;
+  show("result");
+  if(win&&WORLDS[G.wi].boss){
+    document.getElementById("toMapBtn").dataset.cert="1";
+  }else document.getElementById("toMapBtn").dataset.cert="";
+}
+document.getElementById("retryBtn").onclick=()=>startLevel(G.wi);
+document.getElementById("toMapBtn").onclick=function(){
+  if(this.dataset.cert){showCert();return;}
+  renderWorldMap();show("map");
+};
+function showCert(){
+  document.getElementById("certName").textContent="탐험대원  "+playerName;
+  document.getElementById("certStars").textContent="⭐ "+prog.reduce((n,p)=>n+p.stars,0)+" / 27";
+  const d=new Date();
+  document.getElementById("certDate").textContent=d.getFullYear()+"년 "+(d.getMonth()+1)+"월 "+d.getDate()+"일";
+  show("cert");S.clear();
+}
+document.getElementById("certMapBtn").onclick=()=>{renderWorldMap();show("map");};
+
+/* ---------- 그리기 ---------- */
+function draw(){
+  if(!G)return;
+  const w=G.w,cam=G.cam;
+  // 하늘
+  const gr=ctx.createLinearGradient(0,0,0,VH);
+  gr.addColorStop(0,w.sky[0]);gr.addColorStop(1,w.sky[1]);
+  ctx.fillStyle=gr;ctx.fillRect(0,0,VW,VH);
+  // 배경 언덕(패럴랙스)
+  ctx.globalAlpha=.25;ctx.fillStyle="#ffffff";
+  for(let i=0;i<6;i++){
+    const hx=((i*340)-(cam*.3))%(G.W*T);
+    ctx.beginPath();ctx.arc(hx,VH-40,120+((i*53)%70),Math.PI,0);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  // 구름
+  ctx.globalAlpha=.8;
+  for(let i=0;i<5;i++){
+    const cx=((i*430+80)-(cam*.5))%(G.W*T+200)-100;
+    const cy=50+(i*47)%110;
+    cloud(cx,cy);
+  }
+  ctx.globalAlpha=1;
+
+  ctx.save();ctx.translate(-cam,0);
+  const c0=Math.floor(cam/T)-1,c1=Math.ceil((cam+VW)/T)+1;
+
+  // 타일
+  for(let r=0;r<ROWS;r++)for(let c=Math.max(0,c0);c<Math.min(G.W,c1);c++){
+    const v=G.grid[r][c];
+    if(!v)continue;
+    const x=c*T,y=r*T;
+    if(v===1){ // 땅
+      ctx.fillStyle=w.dirt;ctx.fillRect(x,y,T,T);
+      if(!solidTop(c,r)){ctx.fillStyle=w.ground;ctx.fillRect(x,y,T,12);}
+      ctx.strokeStyle="rgba(0,0,0,.12)";ctx.strokeRect(x+.5,y+.5,T-1,T-1);
+    }else if(v===2){ // 벽돌
+      ctx.fillStyle="#C86F45";ctx.fillRect(x,y,T,T);
+      ctx.strokeStyle="rgba(0,0,0,.25)";
+      ctx.strokeRect(x+.5,y+.5,T-1,T-1);
+      ctx.beginPath();ctx.moveTo(x,y+T/2);ctx.lineTo(x+T,y+T/2);
+      ctx.moveTo(x+T/2,y);ctx.lineTo(x+T/2,y+T/2);
+      ctx.moveTo(x+T/4,y+T/2);ctx.lineTo(x+T/4,y+T);
+      ctx.moveTo(x+3*T/4,y+T/2);ctx.lineTo(x+3*T/4,y+T);ctx.stroke();
+    }else if(v===3){ // 발판
+      ctx.fillStyle="#7FBF6B";ctx.fillRect(x,y,T,14);
+      ctx.fillStyle="#8A5A3B";ctx.fillRect(x,y+14,T,10);
+      ctx.strokeStyle="rgba(0,0,0,.15)";ctx.strokeRect(x+.5,y+.5,T-1,23);
+    }else if(v===4){ // ?블록
+      const b=G.qblocks.get(c+","+r);
+      let dy=0;
+      if(b&&b.bump>0){b.bump-=1/60;dy=-Math.sin((0.25-b.bump)/0.25*Math.PI)*10;}
+      if(b&&b.used){
+        ctx.fillStyle="#9A8F7A";ctx.fillRect(x,y+dy,T,T);
+        ctx.strokeStyle="rgba(0,0,0,.3)";ctx.strokeRect(x+.5,y+dy+.5,T-1,T-1);
+        if(b.result===true){ctx.font="20px sans-serif";ctx.textAlign="center";ctx.fillText("✅",x+T/2,y+dy+27);}
+        else if(b.result===false){ctx.font="20px sans-serif";ctx.textAlign="center";ctx.fillText("📖",x+T/2,y+dy+27);}
+      }else{
+        const pulse=1+Math.sin(G.time*4+c)*0.04;
+        ctx.fillStyle="#FFC53D";ctx.fillRect(x,y+dy,T,T);
+        ctx.strokeStyle="#B8860B";ctx.lineWidth=2;ctx.strokeRect(x+2,y+dy+2,T-4,T-4);ctx.lineWidth=1;
+        ctx.fillStyle="#7A5200";ctx.font="bold "+Math.round(24*pulse)+"px Jua,sans-serif";
+        ctx.textAlign="center";ctx.fillText("?",x+T/2,y+dy+29);
+      }
+    }
+  }
+
+  // 깃발
+  if(G.flag){
+    const x=G.flag.c*T+T/2,yTop=G.flag.r*T-40,yBot=groundYAt(G.flag.c);
+    ctx.strokeStyle="#555";ctx.lineWidth=5;
+    ctx.beginPath();ctx.moveTo(x,yTop);ctx.lineTo(x,yBot);ctx.stroke();ctx.lineWidth=1;
+    const open=G.quizDone>=G.quizTotal;
+    ctx.fillStyle=open?"#2FBE8A":"#B0B7C9";
+    const wob=Math.sin(G.time*5)*3;
+    ctx.beginPath();ctx.moveTo(x,yTop);ctx.lineTo(x+46+wob,yTop+14);ctx.lineTo(x,yTop+28);ctx.closePath();ctx.fill();
+    ctx.font="16px sans-serif";ctx.textAlign="center";
+    ctx.fillText(open?"🚩GO!":"🔒",x+24,yTop+20);
+  }
+
+  // 코인
+  G.coins.forEach(cn=>{
+    if(!cn.live)return;
+    const sq=Math.abs(Math.sin(cn.t));
+    ctx.fillStyle="#FFC53D";
+    ctx.beginPath();ctx.ellipse(cn.x,cn.y,9*Math.max(.25,sq),11,0,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#B8860B";ctx.stroke();
+  });
+
+  // 적
+  ctx.font="30px sans-serif";ctx.textAlign="center";
+  G.enemies.forEach(en=>{
+    if(!en.live)return;
+    if(en.dead>0){
+      ctx.save();ctx.translate(en.x+16,en.y+26);ctx.scale(1.3,.4);
+      ctx.fillText(w.enemy,0,0);ctx.restore();
+    }else{
+      const bob=Math.sin(G.time*8+en.x)*2;
+      ctx.fillText(w.enemy,en.x+16,en.y+26+bob);
+    }
+  });
+
+  // 파티클
+  G.parts.forEach(pt=>{
+    ctx.globalAlpha=Math.max(0,pt.life*2);
+    ctx.fillStyle=pt.color;ctx.fillRect(pt.x-3,pt.y-3,6,6);
+  });
+  ctx.globalAlpha=1;
+
+  // 플레이어
+  drawPlayer();
+
+  ctx.restore();
+
+  // HUD
+  ctx.fillStyle="rgba(255,255,255,.85)";
+  roundRect(10,10,320,44,12);ctx.fill();
+  ctx.strokeStyle="#1F2A4A";ctx.lineWidth=2;roundRect(10,10,320,44,12);ctx.stroke();ctx.lineWidth=1;
+  ctx.fillStyle="#1F2A4A";ctx.font="20px Jua,sans-serif";ctx.textAlign="left";
+  const hearts="❤️".repeat(Math.max(0,G.hearts))+"🤍".repeat(Math.max(0,3-G.hearts));
+  ctx.fillText(hearts+"  🪙"+G.coinCnt+"  ❓"+G.quizDone+"/"+G.quizTotal,22,40);
+
+  // 메시지
+  if(G.msgT>0){
+    ctx.font="22px Jua,sans-serif";ctx.textAlign="center";
+    const tw=ctx.measureText(G.msg).width+40;
+    ctx.fillStyle="rgba(31,42,74,.85)";
+    roundRect(VW/2-tw/2,70,tw,44,14);ctx.fill();
+    ctx.fillStyle="#fff";ctx.fillText(G.msg,VW/2,100);
+  }
+  if(G.cleared){
+    ctx.fillStyle="rgba(31,42,74,.6)";ctx.fillRect(0,0,VW,VH);
+    ctx.fillStyle="#FFC53D";ctx.font="56px Jua,sans-serif";ctx.textAlign="center";
+    ctx.fillText("STAGE CLEAR! 🚩",VW/2,VH/2);
+  }
+  if(G.over){
+    ctx.fillStyle="rgba(31,42,74,.6)";ctx.fillRect(0,0,VW,VH);
+    ctx.fillStyle="#FF6B6B";ctx.font="56px Jua,sans-serif";ctx.textAlign="center";
+    ctx.fillText("GAME OVER 😵",VW/2,VH/2);
+  }
+}
+function solidTop(c,r){const v=r>0?G.grid[r-1][c]:0;return v===1;}
+function groundYAt(c){
+  for(let r=0;r<ROWS;r++)if(G.grid[r][c]===1)return r*T;
+  return ROWS*T;
+}
+function cloud(x,y){
+  ctx.fillStyle="#fff";
+  ctx.beginPath();
+  ctx.arc(x,y,18,0,Math.PI*2);ctx.arc(x+22,y-8,22,0,Math.PI*2);ctx.arc(x+46,y,18,0,Math.PI*2);
+  ctx.fill();
+}
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function drawPlayer(){
+  const p=G.player;
+  if(p.inv>0&&Math.floor(p.inv*10)%2===0)return; // 깜빡임
+  const x=p.x,y=p.y;
+  ctx.save();
+  ctx.translate(x+p.w/2,y);
+  ctx.scale(p.face,1);
+  const run=p.onG&&p.vx!==0?Math.sin(p.anim*2)*4:0;
+  // 다리
+  ctx.fillStyle="#2E4A9E";
+  ctx.fillRect(-11,40,9,16+run*.5);
+  ctx.fillRect(2,40,9,16-run*.5);
+  // 몸(파란 탐험복)
+  ctx.fillStyle="#2E6BE6";
+  ctx.fillRect(-13,18,26,26);
+  // 배낭
+  ctx.fillStyle="#E8A800";
+  ctx.fillRect(-20,20,8,20);
+  // 얼굴
+  ctx.fillStyle="#FFD9B3";
+  ctx.fillRect(-11,2,22,18);
+  // 눈
+  ctx.fillStyle="#1F2A4A";
+  ctx.fillRect(3,8,4,5);
+  // 모자(노란 탐험모)
+  ctx.fillStyle="#FFC53D";
+  ctx.fillRect(-13,-4,26,9);
+  ctx.fillRect(-13,3,32,4);
+  ctx.strokeStyle="rgba(0,0,0,.2)";
+  ctx.strokeRect(-13,18,26,26);
+  ctx.restore();
+}
+</script>
+</body>
+</html>
